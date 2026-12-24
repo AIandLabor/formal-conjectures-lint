@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formal-conjectures-lint"
+version = "0.1.0"
+description = "Zero-dependency pre-flight linter for Lean 4 files in the google-deepmind/formal-conjectures style"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "AIandLabor" }]
+keywords = ["lean4", "formal-conjectures", "linter", "mathlib"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AIandLabor/formal-conjectures-lint"
+
+[project.scripts]
+fc-lint = "fc_lint:main"
+
+[tool.setuptools]
+py-modules = ["fc_lint"]

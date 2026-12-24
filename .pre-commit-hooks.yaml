@@ -1,0 +1,6 @@
+- id: fc-lint
+  name: fc-lint
+  description: Check Lean files against formal-conjectures conventions
+  entry: fc-lint
+  language: python
+  files: \.lean$
