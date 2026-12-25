@@ -1,11 +1,93 @@
 # formal-conjectures-lint
 
+[![tests](https://github.com/AIandLabor/formal-conjectures-lint/actions/workflows/tests.yml/badge.svg)](https://github.com/AIandLabor/formal-conjectures-lint/actions/workflows/tests.yml)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
+![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small, **zero-dependency** Python 3 linter that checks Lean 4 files against the
 conventions of [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 *before* you push a pull request. It only reads files and never modifies them.
 
 It is a fast text-level pre-flight check. It does not replace `lake build`, the
 repository's own Lean linters, or CI.
+
+## Quick start
+
+```bash
+git clone https://github.com/AIandLabor/formal-conjectures-lint
+cd formal-conjectures-lint
+python3 fc_lint.py path/to/formal-conjectures/FormalConjectures/Wikipedia/TwinPrimes.lean
+```
+
+No dependencies, Python 3.9 or newer. See [Install](#install) for the `fc-lint` command.
+
+## Quick demo (before / after)
+
+The files below are in this repository, so you can reproduce the output exactly.
+
+**Before.** [`examples/before/FormalConjectures/Wikipedia/TwinPrimes.lean`](examples/before/FormalConjectures/Wikipedia/TwinPrimes.lean)
+is a first draft with mistakes that commonly come up in `formal-conjectures` pull requests:
+no copyright header, no `module` / `@[expose] public section`, no source in the module
+docstring, statements without `@[category ...]` or `@[AMS ...]`, and the deprecated
+`answer(sorry)` syntax.
+
+```lean
+import FormalConjecturesUtil
+
+/-!
+# Twin prime conjecture
+-/
+
+namespace TwinPrimes
+
+theorem twin_primes :
+    {p : ℕ | p.Prime ∧ (p + 2).Prime}.Infinite := by
+  sorry
+
+theorem least_twin_prime : ℕ := answer(sorry)
+
+end TwinPrimes
+```
+
+```console
+$ cd examples/before
+$ python3 ../../fc_lint.py FormalConjectures/Wikipedia/TwinPrimes.lean
+FormalConjectures/Wikipedia/TwinPrimes.lean:1:1: error FC001: missing copyright header: the file must start with the Apache 2.0 header comment
+FormalConjectures/Wikipedia/TwinPrimes.lean:1:1: warning FC207: missing `module` header after the copyright header
+FormalConjectures/Wikipedia/TwinPrimes.lean:1:1: warning FC207: missing `@[expose] public section`; without it the module's declarations are private
+FormalConjectures/Wikipedia/TwinPrimes.lean:3:1: warning FC206: module docstring has no reference; add a `*References:*` list linking the source of the problem
+FormalConjectures/Wikipedia/TwinPrimes.lean:9:1: warning FC102: theorem twin_primes has no `@[category ...]` attribute
+FormalConjectures/Wikipedia/TwinPrimes.lean:9:1: warning FC105: theorem twin_primes has no `@[AMS ...]` subject tag
+FormalConjectures/Wikipedia/TwinPrimes.lean:13:1: warning FC102: theorem least_twin_prime has no `@[category ...]` attribute
+FormalConjectures/Wikipedia/TwinPrimes.lean:13:1: warning FC105: theorem least_twin_prime has no `@[AMS ...]` subject tag
+FormalConjectures/Wikipedia/TwinPrimes.lean:13:33: warning FC303: deprecated `answer(...)` syntax: state a yes/no question as a plain proposition tagged `@[question]`, or put the unknown of a value question in `def <theorem>.answer : T := sorry` tagged `@[question value]`
+fc-lint: 1 file(s), 1 error(s), 8 warning(s)
+$ echo $?
+1
+```
+
+Each line names the rule that fired (see [What it checks](#what-it-checks)). Warnings do not
+fail the run by default; add `--strict` to make them fail, which is what you want in CI.
+
+**After.** [`examples/after/FormalConjectures/Wikipedia/TwinPrimes.lean`](examples/after/FormalConjectures/Wikipedia/TwinPrimes.lean)
+fixes every finding: the Apache 2.0 header, `module`, `public import`, a module docstring
+with `*References:*`, `@[expose] public section`, `@[category research open, question, AMS 11]`
+on the yes/no question, and the value question written as
+`def least_twin_prime.answer : ℕ := sorry` with `@[question value]`.
+
+```console
+$ cd ../after
+$ python3 ../../fc_lint.py --strict FormalConjectures/Wikipedia/TwinPrimes.lean
+fc-lint: 1 file(s), 0 error(s), 0 warning(s)
+$ echo $?
+0
+```
+
+The fixed file also compiles with `lean` against a `formal-conjectures` build with the
+repository's style linters enabled; the only messages are the expected
+`declaration uses 'sorry'` warnings. `fc-lint` itself is a text-level check and does not
+run Lean.
 
 ## What it checks
 
@@ -126,6 +208,33 @@ repos:
     hooks:
       - id: fc-lint
 ```
+
+## Use in GitHub Actions
+
+Add `.github/workflows/fc-lint.yml` to your fork to lint the `FormalConjectures` directory on every push
+and pull request:
+
+```yaml
+name: fc-lint
+
+on: [push, pull_request]
+
+jobs:
+  fc-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install fc-lint
+        run: pip install git+https://github.com/AIandLabor/formal-conjectures-lint@v0.1.0
+      - name: Lint FormalConjectures
+        run: fc-lint --strict --format github FormalConjectures
+```
+
+`--format github` emits workflow annotations, so findings show up on the changed lines in
+the pull request.
 
 ## Tests
 

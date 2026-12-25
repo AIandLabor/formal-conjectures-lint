@@ -1,0 +1,45 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-/
+module
+
+public import FormalConjecturesUtil
+
+/-!
+# Twin prime conjecture
+
+*References:*
+- [Twin prime (Wikipedia)](https://en.wikipedia.org/wiki/Twin_prime)
+-/
+
+@[expose] public section
+
+namespace TwinPrimes
+
+/-- Are there infinitely many primes $p$ such that $p + 2$ is prime? -/
+@[category research open, question, AMS 11]
+theorem twin_primes :
+    {p : ℕ | p.Prime ∧ (p + 2).Prime}.Infinite := by
+  sorry
+
+/-- The least twin prime (placeholder for a value question). -/
+def least_twin_prime.answer : ℕ := sorry
+
+/-- What is the least twin prime? -/
+@[category research open, question value, AMS 11]
+theorem least_twin_prime : sInf {p : ℕ | p.Prime ∧ (p + 2).Prime} = least_twin_prime.answer := by
+  sorry
+
+end TwinPrimes
