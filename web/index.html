@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fc-lint: check Lean files against formal-conjectures conventions</title>
+<meta name="description" content="Free online checker for Lean 4 files following the google-deepmind/formal-conjectures conventions. Paste or upload a file and get results instantly, in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.apple.com/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231f6feb'/><path d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><span class="logo">fc-lint</span> web checker</h1>
+    <p class="tag">Check a Lean 4 file against the <a href="https://github.com/google-deepmind/formal-conjectures">google-deepmind/formal-conjectures</a> conventions before you open a pull request.</p>
+    <nav>
+      <a href="https://github.com/AIandLabor/formal-conjectures-lint">GitHub repo</a>
+      <a href="https://github.com/AIandLabor/formal-conjectures-lint#use-it-in-your-repo">GitHub Action</a>
+      <a href="#rules">Rules</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="input-panel">
+    <div class="row">
+      <label for="path">File path <span class="muted">(used for module-name checks)</span></label>
+      <input id="path" type="text" value="FormalConjectures/Wikipedia/TwinPrimes.lean" spellcheck="false" autocomplete="off">
+    </div>
+    <label for="src">Lean source</label>
+    <textarea id="src" spellcheck="false" placeholder="Paste your Lean file here, drop a .lean file, or use Upload."></textarea>
+    <div class="controls">
+      <label class="filebtn">Upload .lean<input id="file" type="file" accept=".lean,text/plain"></label>
+      <button id="load-bad" type="button" class="secondary">Load example (before)</button>
+      <button id="load-good" type="button" class="secondary">Load example (after)</button>
+      <button id="clear" type="button" class="secondary">Clear</button>
+      <label class="check"><input id="show-info" type="checkbox" checked> Show info notes</label>
+      <button id="run" type="button" class="primary">Check</button>
+    </div>
+    <p class="privacy muted">Your file is checked in your browser and is never uploaded. Only if you press <em>Explain</em> on a finding are that rule code and the few lines around it sent to the explanation service.</p>
+  </section>
+
+  <section class="panel" id="results" aria-live="polite">
+    <h2>Results</h2>
+    <div id="summary" class="muted">Nothing checked yet.</div>
+    <ol id="findings"></ol>
+  </section>
+
+  <section class="panel" id="rules">
+    <h2>Rules</h2>
+    <p class="muted">Every rule has a plain-English explanation, shown even when the AI explanation service is unavailable.</p>
+    <div id="rule-table"></div>
+  </section>
+</main>
+
+<footer class="wrap muted">
+  <p>fc-lint is MIT-licensed and not affiliated with Google DeepMind. No trackers, no cookies, no analytics.
+  Source: <a href="https://github.com/AIandLabor/formal-conjectures-lint">AIandLabor/formal-conjectures-lint</a>.</p>
+</footer>
+
+<script src="fc_lint.js"></script>
+<script src="explanations.js"></script>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

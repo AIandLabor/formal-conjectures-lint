@@ -1,0 +1,23 @@
+name: fc-lint
+
+# Example only: it is set to run manually so it does not run in this repository.
+# In your own repository, replace the line below with:
+#   on: [pull_request, push]
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fc-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # needed so the action can diff against the PR base
+      - uses: AIandLabor/formal-conjectures-lint@main
+        with:
+          # Leave "paths" empty to lint only the .lean files changed in the PR.
+          # paths: FormalConjectures
+          strict: "false"   # set "true" to fail on warnings too

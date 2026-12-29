@@ -1,0 +1,57 @@
+name: "fc-lint"
+description: "Check Lean 4 files against google-deepmind/formal-conjectures conventions and annotate problems inline on pull requests. Zero dependencies."
+author: "AIandLabor"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  paths:
+    description: "Files or directories to lint (space- or newline-separated). Leave empty to lint the .lean files changed in the pull request (or push), falling back to all .lean files."
+    required: false
+    default: ""
+  changed-only:
+    description: "When paths is empty, lint only changed .lean files on pull_request and push events."
+    required: false
+    default: "true"
+  strict:
+    description: "Fail the check on warnings as well as errors."
+    required: false
+    default: "false"
+  show-info:
+    description: "Also emit info-level notes (for example guillemet build commands)."
+    required: false
+    default: "false"
+  working-directory:
+    description: "Directory to run in, relative to the workspace."
+    required: false
+    default: "."
+  version:
+    description: "Reserved for future use; the action always runs the linter bundled with it."
+    required: false
+    default: ""
+
+outputs:
+  errors:
+    description: "Number of errors found."
+    value: ${{ steps.lint.outputs.errors }}
+  warnings:
+    description: "Number of warnings found."
+    value: ${{ steps.lint.outputs.warnings }}
+  files:
+    description: "Number of files linted."
+    value: ${{ steps.lint.outputs.files }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: lint
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        FC_PATHS: ${{ inputs.paths }}
+        FC_CHANGED_ONLY: ${{ inputs.changed-only }}
+        FC_STRICT: ${{ inputs.strict }}
+        FC_SHOW_INFO: ${{ inputs.show-info }}
+        FC_ACTION_PATH: ${{ github.action_path }}
+      run: bash "$FC_ACTION_PATH/scripts/action.sh"

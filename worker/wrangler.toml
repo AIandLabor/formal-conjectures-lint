@@ -1,0 +1,9 @@
+name = "fclint-explain"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+account_id = "8d9387c25efb936e37811eba19c02477"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "c111c740046e4802a741d18e61880f48"

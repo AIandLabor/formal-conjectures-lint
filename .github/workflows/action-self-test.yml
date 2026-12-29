@@ -1,0 +1,58 @@
+name: action-self-test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Action passes on the fixed example
+        id: good
+        uses: ./
+        with:
+          paths: examples/after
+
+      - name: Check outputs of the passing run
+        run: |
+          test "${{ steps.good.outputs.errors }}" = "0"
+          test "${{ steps.good.outputs.warnings }}" = "0"
+          test "${{ steps.good.outputs.files }}" = "1"
+
+      - name: Action reports the broken example (expected to fail)
+        id: bad
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: examples/before/FormalConjectures/Wikipedia/TwinPrimes.lean
+
+      - name: Check that the broken example failed with annotations
+        run: |
+          test "${{ steps.bad.outcome }}" = "failure"
+          test "${{ steps.bad.outputs.errors }}" = "1"
+          test "${{ steps.bad.outputs.warnings }}" = "8"
+
+      - name: Warnings fail only with strict
+        id: warn
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: examples/before
+          strict: "true"
+
+      - name: Changed-files mode runs
+        uses: ./
+
+      - name: JavaScript port matches the Python linter
+        run: node tests/parity/run_parity.js

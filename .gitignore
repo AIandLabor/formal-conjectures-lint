@@ -4,3 +4,7 @@ dist/
 __pycache__/
 *.py[cod]
 .venv/
+
+# Cloudflare Wrangler local state
+.wrangler/
+node_modules/

@@ -4,6 +4,8 @@
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 ![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![web checker](https://img.shields.io/badge/web%20checker-fclint.pages.dev-1f6feb)](https://fclint.pages.dev/)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-fc--lint-2088FF?logo=githubactions&logoColor=white)](#use-it-in-your-repo)
 
 A small, **zero-dependency** Python 3 linter that checks Lean 4 files against the
 conventions of [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
@@ -11,6 +13,22 @@ conventions of [google-deepmind/formal-conjectures](https://github.com/google-de
 
 It is a fast text-level pre-flight check. It does not replace `lake build`, the
 repository's own Lean linters, or CI.
+
+## Use it in your repo
+
+**GitHub Action.** Add this to `.github/workflows/fc-lint.yml`. It lints the `.lean` files changed in each pull request and shows every finding inline on the changed lines:
+
+```yaml
+steps:
+  - uses: actions/checkout@v5
+    with:
+      fetch-depth: 0
+  - uses: AIandLabor/formal-conjectures-lint@main
+```
+
+**Web checker.** No install needed: paste or upload a Lean file at **[fclint.pages.dev](https://fclint.pages.dev/)** and get the same results instantly, with an *Explain* button on each finding.
+
+**Command line.** `python3 fc_lint.py FormalConjectures/` (see [Quick start](#quick-start)).
 
 ## Quick start
 
@@ -211,35 +229,68 @@ repos:
 
 ## Use in GitHub Actions
 
-Add `.github/workflows/fc-lint.yml` to your fork to lint the `FormalConjectures` directory on every push
-and pull request:
+The repository is a composite action, so no install step is needed. Add `.github/workflows/fc-lint.yml` to your fork:
 
 ```yaml
 name: fc-lint
 
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   fc-lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
-      - name: Install fc-lint
-        run: pip install git+https://github.com/AIandLabor/formal-conjectures-lint@v0.1.0
-      - name: Lint FormalConjectures
-        run: fc-lint --strict --format github FormalConjectures
+          fetch-depth: 0   # so the action can compare against the PR base
+      - uses: AIandLabor/formal-conjectures-lint@main
+        with:
+          # paths: FormalConjectures   # optional: lint these files/directories instead of the changed files
+          strict: "false"              # "true" also fails the check on warnings
+          # show-info: "true"          # also annotate info notes, e.g. guillemet build commands
 ```
 
-`--format github` emits workflow annotations, so findings show up on the changed lines in
-the pull request.
+With `paths` left empty, the action lints only the `.lean` files added or changed in the pull request (or push), so existing findings elsewhere in the repository do not fail your PR. If the base commit is not available (for example a shallow checkout), or on other events, it lints all tracked `.lean` files.
+
+Findings are emitted as workflow commands such as
+
+```text
+::error file=FormalConjectures/Wikipedia/TwinPrimes.lean,line=1,col=1,title=FC001::missing copyright header: ...
+```
+
+so they appear as annotations on the pull request's *Files changed* tab and in the Checks summary. The action sets the outputs `files`, `errors` and `warnings`.
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `paths` | *(empty)* | Files or directories to lint, separated by spaces or newlines |
+| `changed-only` | `true` | When `paths` is empty, lint only changed `.lean` files on pull requests and pushes |
+| `strict` | `false` | Fail on warnings as well as errors |
+| `show-info` | `false` | Also emit info-level notes |
+| `working-directory` | `.` | Directory to run in |
+
+The older approach, installing with `pip install git+https://github.com/AIandLabor/formal-conjectures-lint@v0.1.0` and running `fc-lint --format github`, still works. A full example is in [`.github/workflows/example-usage.yml`](.github/workflows/example-usage.yml).
+
+## Web checker
+
+[fclint.pages.dev](https://fclint.pages.dev/) runs the same rules in the browser. The page uses a JavaScript port of `fc_lint.py` ([`web/fc_lint.js`](web/fc_lint.js)); `node tests/parity/run_parity.js` checks that both implementations produce identical diagnostics on shared fixtures, and can compare every file in a local `formal-conjectures` checkout. Files are linted locally in the browser. Pressing *Explain* on a finding sends only the rule code, the linter message and a few surrounding lines to a small Cloudflare Worker, which asks NVIDIA NIM for a 2-3 sentence plain-English explanation and falls back to a built-in explanation for that rule if the AI is unavailable or the daily per-visitor limit is reached.
 
 ## Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
+
+# JavaScript port parity (needs Node.js)
+node tests/parity/run_parity.js
+node tests/parity/run_parity.js path/to/formal-conjectures/FormalConjectures
+
+# GitHub Action runner, locally
+FC_PATHS="examples/before" bash scripts/action.sh
 ```
 
 ## Limitations
